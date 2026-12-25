@@ -45,7 +45,14 @@
   <title>Mis pedidos</title>
   <link rel="manifest" href="manifest.json">
 </head>
-<body>
+<body style="margin:0;background:#FBF7F4">
+  <!-- Se ve mientras carga; Flutter lo tapa al arrancar -->
+  <p id="cargando" style="position:fixed;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font:18px system-ui,sans-serif;color:#8E2A5B">Abriendo Mis pedidos…</p>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      document.getElementById('cargando').remove();
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

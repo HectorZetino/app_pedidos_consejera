@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // En la web, que la dirección cambie al abrir un pedido o una clienta
   GoRouter.optionURLReflectsImperativeAPIs = true;
+  // En la web los lectores de pantalla no ven nada hasta que se pide esto
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
 
   Config.usaSupabase ? await _conSupabase() : await _enEsteEquipo();
 }

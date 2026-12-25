@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../datos/descargar.dart';
 import '../datos/local/respaldo.dart';
+import '../datos/navegador.dart';
 import '../datos/proveedores.dart';
 import '../nucleo/errores.dart';
 import '../nucleo/formatos.dart';
@@ -87,6 +88,7 @@ class SeccionRespaldo extends ConsumerWidget {
           'Guarda un respaldo cada semana, por ejemplo en Drive.',
           style: TextStyle(fontSize: 16),
         ),
+        if (safariPuedeBorrar) const _AvisoSafari(),
         const SizedBox(height: 8),
         if (ultimo.hasValue)
           Text(
@@ -115,4 +117,25 @@ class SeccionRespaldo extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _AvisoSafari extends StatelessWidget {
+  const _AvisoSafari();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 12),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF1DC),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: const Text(
+      'En iPhone, Safari puede borrar los datos si pasas una semana sin abrir '
+      'esta página. Para evitarlo, antes de anotar pedidos toca Compartir y '
+      'luego "Agregar a inicio", y ábrela siempre desde ese ícono. Si ya tienes '
+      'datos aquí, guarda un respaldo y restáuralo allá.',
+      style: TextStyle(fontSize: 16),
+    ),
+  );
 }

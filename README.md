@@ -15,6 +15,10 @@ navegador. No hay cuentas ni contraseñas y nada se sube a internet. Eso implica
 - Por eso está **Ajustes > Respaldo**: guarda todo en un archivo y lo restaura en
   el mismo equipo o en otro. Restaurar reemplaza lo que haya; no mezcla.
 
+- **En iPhone**, Safari puede borrar los datos de una página si pasa una semana
+  sin usarse. Antes de anotar pedidos, toca Compartir > **Agregar a inicio** y abre
+  la app siempre desde ese ícono, que guarda sus datos aparte de los de Safari.
+
 La página se puede abrir con solo tener el enlace, pero quien la abra ve una app
 vacía, con sus propios datos.
 
