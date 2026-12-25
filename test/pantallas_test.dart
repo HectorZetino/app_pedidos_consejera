@@ -16,6 +16,8 @@ class SesionFalsa implements Sesion {
   @override
   String? usuarioId;
   @override
+  bool get conCuenta => true;
+  @override
   String? get correo => 'prueba@example.com';
   @override
   Stream<String?> get cambios => _cambios.stream;

@@ -2,13 +2,13 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
-import 'csv.dart';
+import 'archivo.dart';
 
-Future<void> entregar(List<ArchivoCsv> archivos) async {
+Future<bool> entregar(List<Archivo> archivos) async {
   for (final a in archivos) {
     final contenido = web.Blob(
       [a.bytes.toJS].toJS,
-      web.BlobPropertyBag(type: 'text/csv;charset=utf-8'),
+      web.BlobPropertyBag(type: a.tipo),
     );
     final direccion = web.URL.createObjectURL(contenido);
     final enlace = web.HTMLAnchorElement()
@@ -21,4 +21,5 @@ Future<void> entregar(List<ArchivoCsv> archivos) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     web.URL.revokeObjectURL(direccion);
   }
+  return true;
 }

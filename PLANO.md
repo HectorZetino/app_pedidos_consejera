@@ -2,6 +2,11 @@
 
 Documento guía para construir la app con Claude Code. Nombre de trabajo: `pedidos_catalogo`.
 
+> **Cambio del 25/12/2026:** la app guarda los datos en el propio equipo, sin
+> Supabase, y se prueba con GitHub Pages y un APK creado por GitHub. Las secciones
+> 3, 5, 6, 8 y 9 ya lo reflejan. La sección 4 queda para cuando haga falta
+> compartir datos entre equipos (ver `docs/SUPABASE.md`).
+
 ## 1. Qué es y para quién
 
 Una consejera de ventas por catálogo toma pedidos de varias marcas. Hoy apunta a mano quién pidió, qué pidió, cuánto vale, cuándo lo pidió, cuándo lo entregó y quién le ha pagado. La app reemplaza ese cuaderno.
@@ -36,16 +41,16 @@ La usa una sola persona, desde su teléfono Android y desde el navegador. Debe s
 | Parte | Elección |
 |---|---|
 | App | Flutter, un solo código para Android y web |
-| Datos y acceso | Supabase (PostgreSQL + Auth) |
+| Datos | En el equipo: archivo en Android, IndexedDB en la web (sembast) |
 | Estado | Riverpod |
 | Navegación | go_router, con rutas tipo `#` para GitHub Pages |
 | Formatos | intl, configuración regional `es_GT` |
 | Web | GitHub Pages, publicada con GitHub Actions |
-| Android | APK firmado, instalado directamente |
+| Android | APK creado con GitHub Actions, instalado directamente |
 
-La primera versión **necesita internet**. Si falla la conexión, la app debe avisar y conservar lo escrito en el formulario; nunca aparentar que guardó.
+El teléfono y la web **no comparten datos**, y se pierden si se quita la app o se borran los datos del navegador. Por eso hay respaldo y restauración desde un archivo. Si algo no se puede guardar, la app debe avisar y conservar lo escrito en el formulario; nunca aparentar que guardó.
 
-## 4. Base de datos
+## 4. Base de datos (solo si se usa Supabase)
 
 Guardar como `supabase/migrations/0001_inicial.sql`.
 
@@ -209,7 +214,7 @@ end $$;
 
 Menú inferior en el teléfono y lateral en pantallas anchas: **Inicio, Pedidos, Clientas, Me deben**.
 
-1. **Entrar.** Correo y contraseña. La sesión queda abierta.
+1. **Entrar.** Solo con Supabase. Sin él, la app abre directo en Inicio.
 2. **Inicio.** Total que le deben, productos por entregar y productos por llegar. Botones grandes: "Nuevo pedido" y "Registrar abono".
 3. **Nuevo pedido.** Clienta (buscar o crear ahí mismo), fecha (hoy por defecto) y productos. Al escribir un producto, sugerir los usados antes con esa marca y su último precio, que se puede cambiar. Total siempre visible. Opción de registrar un abono al terminar.
 4. **Pedidos.** Lista con filtros: por llegar, por entregar, entregado sin pagar, pagado, todos. Búsqueda por clienta.
@@ -217,17 +222,17 @@ Menú inferior en el teléfono y lateral en pantallas anchas: **Inicio, Pedidos,
 6. **Clientas.** Lista con búsqueda y saldo de cada una.
 7. **Ficha de la clienta.** Saldo en grande, pedidos, abonos y botón "Registrar abono".
 8. **Me deben.** De mayor a menor saldo, con lo que debe de lo ya entregado y la fecha del último abono. Botón para abrir WhatsApp con un recordatorio amable ya escrito; ella decide si lo envía.
-9. **Ajustes.** Marcas, exportar datos a CSV y cerrar sesión.
+9. **Ajustes.** Marcas, guardar y restaurar respaldo, y exportar datos a CSV.
 
 ## 6. Etapas
 
 Trabajar una etapa a la vez. No pasar a la siguiente hasta cumplir "Listo cuando".
 
-**Etapa 1. Base.** Proyecto Flutter, conexión a Supabase, migración, inicio de sesión y menú.
-*Listo cuando:* se entra con el mismo usuario en Android y en web, y sin sesión no se ve ningún dato.
+**Etapa 1. Base.** Proyecto Flutter, guardado en el equipo y menú.
+*Listo cuando:* lo guardado sigue ahí al cerrar la app y volver a abrirla, en Android y en web.
 
 **Etapa 2. Clientas y marcas.** Crear, editar, buscar y desactivar.
-*Listo cuando:* una clienta creada en el teléfono aparece en la web al actualizar.
+*Listo cuando:* una clienta nueva aparece en la lista y se encuentra al buscarla.
 
 **Etapa 3. Pedidos.** Crear, listar, filtrar, editar, marcar llegada y entrega, cancelar y anular.
 *Listo cuando:* un pedido con dos marcas puede tener un producto entregado y otro por llegar.
@@ -235,8 +240,8 @@ Trabajar una etapa a la vez. No pasar a la siguiente hasta cumplir "Listo cuando
 **Etapa 4. Abonos y saldos.** Registrar y anular abonos, ficha de la clienta y "Me deben".
 *Listo cuando:* pasan todos los casos de la sección 7.
 
-**Etapa 5. Inicio y ajustes.** Resumen, WhatsApp y exportación CSV.
-*Listo cuando:* los totales de Inicio coinciden con las listas.
+**Etapa 5. Inicio y ajustes.** Resumen, WhatsApp, respaldo y exportación CSV.
+*Listo cuando:* los totales de Inicio coinciden con las listas y un respaldo se restaura en otro equipo.
 
 **Etapa 6. Publicación.** APK firmado y web en GitHub Pages.
 *Listo cuando:* ella la usa con pedidos reales en su teléfono y entra a la web desde otro equipo.
@@ -255,17 +260,16 @@ Trabajar una etapa a la vez. No pasar a la siguiente hasta cumplir "Listo cuando
 ## 8. Publicación y seguridad
 
 - Compilar la web con `flutter build web --release --base-href /NOMBRE_DEL_REPO/`.
-- La página es pública, pero los datos no: se protegen con el inicio de sesión y las políticas de la sección 4.
-- En la app solo va la clave pública de Supabase (`publishable` o `anon`). **Nunca** la `service_role` ni la contraseña de la base.
-- Crear el usuario de ella desde el panel de Supabase y desactivar el registro de cuentas nuevas.
+- La página es pública, pero los datos no: cada navegador guarda los suyos y nada se sube.
+- Si se usa Supabase, en la app solo va la clave pública. **Nunca** la `service_role` ni la contraseña de la base.
 - No subir al repositorio la llave de firma de Android. Guardar una copia: sin ella no se puede actualizar la app instalada.
-- Exportar los datos a CSV con regularidad como respaldo.
+- Guardar un respaldo cada semana desde Ajustes. El CSV es para Excel; no se puede restaurar.
 
 ## 9. Instrucciones para Claude Code
 
 1. Lee este documento completo antes de escribir código y plantea tus dudas primero.
 2. Trabaja solo en la etapa indicada. Al terminar, resume qué hiciste y cómo probarlo.
-3. No calcules saldos en Flutter: léelos de `v_pedidos` y `v_saldos`.
+3. Los saldos se calculan en un solo lugar, `lib/datos/local/calculos.dart`, con las mismas cuentas que `v_pedidos` y `v_saldos`.
 4. Todo cambio a la base va en una migración nueva; no edites las ya aplicadas.
 5. Textos de la app en español sencillo. Los errores deben decir qué pasó y qué hacer.
 6. Ejecuta `flutter analyze` y las pruebas antes de dar una etapa por terminada.

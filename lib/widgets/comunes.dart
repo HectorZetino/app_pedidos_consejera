@@ -72,11 +72,15 @@ class BotonActualizar extends ConsumerWidget {
   const BotonActualizar({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: 'Actualizar',
-    icon: const Icon(Icons.refresh),
-    onPressed: () => ref.read(versionProvider.notifier).actualizar(),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Con los datos en el equipo no hay nada que traer de otro lado
+    if (!ref.watch(sesionProvider).conCuenta) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: 'Actualizar',
+      icon: const Icon(Icons.refresh),
+      onPressed: () => ref.read(versionProvider.notifier).actualizar(),
+    );
+  }
 }
 
 /// Muestra datos, espera o error. Si ya había datos y falló al actualizar,

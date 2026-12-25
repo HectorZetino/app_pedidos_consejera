@@ -9,6 +9,7 @@ import '../nucleo/errores.dart';
 import '../nucleo/tema.dart';
 import '../widgets/comunes.dart';
 import 'hoja_marca.dart';
+import 'seccion_respaldo.dart';
 
 class PantallaAjustes extends ConsumerWidget {
   const PantallaAjustes({super.key});
@@ -42,7 +43,7 @@ class PantallaAjustes extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final correo = ref.read(sesionProvider).correo;
+    final sesion = ref.read(sesionProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Ajustes')),
       body: Contenido(
@@ -65,33 +66,38 @@ class PantallaAjustes extends ConsumerWidget {
                 onTap: () => context.push('/ajustes/marcas'),
               ),
             ),
+            if (ref.watch(respaldoProvider) case final respaldo?) ...[
+              const SizedBox(height: 24),
+              SeccionRespaldo(respaldo),
+            ],
             const SizedBox(height: 24),
-            Text('Respaldo', style: Theme.of(context).textTheme.titleLarge),
+            Text('Excel', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             const Text(
-              'Saca una copia de tus clientas, pedidos y abonos en tres archivos '
-              'que se abren en Excel. Conviene hacerlo cada semana.',
+              'Saca tus clientas, pedidos y abonos en tres archivos que se '
+              'abren en Excel.',
               style: TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 12),
             BotonAccion(
-              texto: 'Exportar mis datos',
-              icono: Icons.download,
+              texto: 'Exportar a Excel',
+              icono: Icons.table_chart_outlined,
               principal: false,
               accion: () => _exportar(context, ref),
             ),
-            const SizedBox(height: 32),
-            if (correo != null)
+            if (sesion.conCuenta) ...[
+              const SizedBox(height: 32),
               Text(
-                'Entraste como $correo',
+                'Entraste como ${sesion.correo ?? ''}',
                 style: const TextStyle(fontSize: 16, color: Colores.apagado),
               ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => _salir(context, ref),
-              icon: const Icon(Icons.logout),
-              label: const Text('Cerrar sesión'),
-            ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => _salir(context, ref),
+                icon: const Icon(Icons.logout),
+                label: const Text('Cerrar sesión'),
+              ),
+            ],
           ],
         ),
       ),

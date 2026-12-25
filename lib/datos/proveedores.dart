@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'local/respaldo.dart';
 import 'modelos.dart';
 import 'repositorio.dart';
 import 'sesion.dart';
@@ -9,6 +10,14 @@ final sesionProvider = Provider<Sesion>((ref) => throw UnimplementedError());
 final repositorioProvider = Provider<Repositorio>(
   (ref) => throw UnimplementedError(),
 );
+
+/// Copias de seguridad; solo hay cuando los datos viven en este equipo.
+final respaldoProvider = Provider<Respaldo?>((ref) => null);
+
+final ultimoRespaldoProvider = FutureProvider.autoDispose<DateTime?>((ref) {
+  ref.watch(versionProvider);
+  return ref.watch(respaldoProvider)?.ultimoRespaldo();
+});
 
 /// Id de quien entró, o `null` sin sesión.
 class Usuario extends Notifier<String?> {

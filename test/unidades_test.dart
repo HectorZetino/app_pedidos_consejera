@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pedidos_catalogo/datos/archivo.dart';
 import 'package:pedidos_catalogo/datos/csv.dart';
 import 'package:pedidos_catalogo/datos/modelos.dart';
 import 'package:pedidos_catalogo/datos/whatsapp.dart';
@@ -130,7 +131,7 @@ void main() {
       ['Pérez, Ana', 'dijo "sí"', '=1+1', '-15.00', 3],
     ]);
     expect(texto, '"Pérez, Ana","dijo ""sí""",\'=1+1,-15.00,3\r\n');
-    final bytes = ArchivoCsv('a.csv', texto).bytes;
+    final bytes = Archivo.csv('a.csv', texto).bytes;
     expect(bytes.take(3), [0xEF, 0xBB, 0xBF]);
     expect(utf8.decode(bytes.skip(3).toList()), texto);
   });

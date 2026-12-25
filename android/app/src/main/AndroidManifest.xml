@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- La app necesita internet también en la versión final -->
+    <!-- Solo la usa la versión con Supabase -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Mis pedidos"

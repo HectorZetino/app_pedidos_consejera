@@ -5,6 +5,9 @@ abstract interface class Sesion {
   String? get usuarioId;
   String? get correo;
 
+  /// `false` cuando los datos viven en este equipo y no hay que entrar.
+  bool get conCuenta;
+
   /// Avisa el id del usuario cada vez que alguien entra o sale.
   Stream<String?> get cambios;
 
@@ -15,6 +18,9 @@ abstract interface class Sesion {
 class SesionSupabase implements Sesion {
   SesionSupabase(this._auth);
   final GoTrueClient _auth;
+
+  @override
+  bool get conCuenta => true;
 
   @override
   String? get usuarioId => _auth.currentUser?.id;
@@ -38,4 +44,27 @@ class SesionSupabase implements Sesion {
 
   @override
   Future<void> salir() => _auth.signOut();
+}
+
+/// Sin cuentas: quien tiene el equipo, tiene los datos.
+class SesionLocal implements Sesion {
+  const SesionLocal();
+
+  @override
+  String get usuarioId => 'este-equipo';
+
+  @override
+  String? get correo => null;
+
+  @override
+  bool get conCuenta => false;
+
+  @override
+  Stream<String?> get cambios => const Stream.empty();
+
+  @override
+  Future<void> entrar(String correo, String contrasena) async {}
+
+  @override
+  Future<void> salir() async {}
 }

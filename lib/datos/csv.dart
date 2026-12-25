@@ -1,18 +1,6 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import '../nucleo/formatos.dart';
+import 'archivo.dart';
 import 'modelos.dart';
-
-class ArchivoCsv {
-  const ArchivoCsv(this.nombre, this.texto);
-  final String nombre;
-  final String texto;
-
-  /// Con la marca BOM para que Excel muestre bien tildes y eñes
-  Uint8List get bytes =>
-      Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(texto)]);
-}
 
 String _campo(Object? valor) {
   var t = valor?.toString() ?? '';
@@ -29,7 +17,7 @@ String _campo(Object? valor) {
 String filasACsv(List<List<Object?>> filas) =>
     '${filas.map((f) => f.map(_campo).join(',')).join('\r\n')}\r\n';
 
-List<ArchivoCsv> armarCsv({
+List<Archivo> armarCsv({
   required List<Fila> clientes,
   required List<Fila> saldos,
   required List<Fila> marcas,
@@ -54,7 +42,7 @@ List<ArchivoCsv> armarCsv({
   final sufijo = fechaParaBase(fecha);
 
   return [
-    ArchivoCsv(
+    Archivo.csv(
       'clientas_$sufijo.csv',
       filasACsv([
         [
@@ -82,7 +70,7 @@ List<ArchivoCsv> armarCsv({
           ],
       ]),
     ),
-    ArchivoCsv(
+    Archivo.csv(
       'pedidos_$sufijo.csv',
       filasACsv([
         [
@@ -123,7 +111,7 @@ List<ArchivoCsv> armarCsv({
             ],
       ]),
     ),
-    ArchivoCsv(
+    Archivo.csv(
       'abonos_$sufijo.csv',
       filasACsv([
         ['Fecha', 'Clienta', 'Monto', 'Notas', 'Anulado'],

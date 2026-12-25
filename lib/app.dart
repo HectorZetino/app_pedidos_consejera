@@ -118,7 +118,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 class AppPedidos extends ConsumerStatefulWidget {
-  const AppPedidos({super.key});
+  const AppPedidos({super.key, this.aviso});
+
+  /// Algo que ella tiene que saber al abrir la app.
+  final String? aviso;
 
   @override
   ConsumerState<AppPedidos> createState() => _AppPedidosState();
@@ -133,6 +136,34 @@ class _AppPedidosState extends ConsumerState<AppPedidos> {
     // Al volver a la app se releen los datos: pudo cambiarlos en otro equipo
     _ciclo = AppLifecycleListener(
       onResume: () => ref.read(versionProvider.notifier).actualizar(),
+    );
+    if (widget.aviso != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _avisar());
+    }
+  }
+
+  Future<void> _avisar() async {
+    final contexto = ref
+        .read(routerProvider)
+        .routerDelegate
+        .navigatorKey
+        .currentContext;
+    if (contexto == null) return;
+    await showDialog<void>(
+      context: contexto,
+      builder: (context) => AlertDialog(
+        title: const Text('Revisa tus datos'),
+        content: Text(
+          widget.aviso!,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -154,9 +185,9 @@ class _AppPedidosState extends ConsumerState<AppPedidos> {
   );
 }
 
-/// Se muestra cuando falta config.json o trae una clave que no debe usarse.
-class AppSinConfigurar extends StatelessWidget {
-  const AppSinConfigurar(this.problema, {super.key});
+/// Se muestra cuando la app no puede arrancar.
+class AppConProblema extends StatelessWidget {
+  const AppConProblema(this.problema, {super.key});
   final String problema;
 
   @override
@@ -172,11 +203,7 @@ class AppSinConfigurar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.settings_ethernet,
-                  size: 48,
-                  color: Colores.marca,
-                ),
+                const Icon(Icons.error_outline, size: 48, color: Colores.marca),
                 const SizedBox(height: 16),
                 Text(problema, style: const TextStyle(fontSize: 18)),
               ],

@@ -1,105 +1,91 @@
-# Mis pedidos
+# app_pedidos_consejera
 
-App de pedidos por catálogo para Android y web (Flutter + Supabase). El detalle
-de las reglas está en [PLANO.md](PLANO.md); aquí está cómo ponerla a andar.
+**Mis pedidos**: app para llevar pedidos por catálogo. Quién pidió qué, qué falta
+entregar y quién debe. Hecha en Flutter para Android y web.
 
-Hechas: etapas 1 a 5 del plano. Falta la 6 (APK firmado y web publicada).
+![Pantallas de la app con datos inventados](docs/pantallas.png)
 
-## 1. Revisar Flutter
+## Dónde se guardan los datos
 
-```bash
-flutter --version
-```
+En el propio equipo: en el teléfono, dentro de la app; en la web, dentro del
+navegador. No hay cuentas ni contraseñas y nada se sube a internet. Eso implica:
 
-Hace falta **3.47 o más nueva**. Si tienes una anterior: `flutter upgrade`.
+- **El teléfono y la web no comparten datos.** Cada uno lleva los suyos.
+- **Quitar la app o borrar los datos del navegador los elimina.**
+- Por eso está **Ajustes > Respaldo**: guarda todo en un archivo y lo restaura en
+  el mismo equipo o en otro. Restaurar reemplaza lo que haya; no mezcla.
 
-## 2. Preparar Supabase (una sola vez)
+La página se puede abrir con solo tener el enlace, pero quien la abra ve una app
+vacía, con sus propios datos.
 
-1. Crea un proyecto en supabase.com.
-2. En **SQL Editor**, pega y ejecuta estos dos archivos, en este orden:
-   - `supabase/migrations/0001_inicial.sql`
-   - `supabase/migrations/0002_permisos_y_ajustes.sql`
-3. En **Authentication > Users**, crea tu usuario de prueba. Crea aparte el de ella:
-   cada cuenta ve solo sus propios datos.
-4. En la configuración de **Authentication**, desactiva el registro de cuentas nuevas.
-5. Copia la **URL del proyecto** y la **clave publishable** (o anon).
+## Publicar en GitHub
 
-No ejecutes en Supabase nada de `supabase/pruebas/`: es solo para probar en una
-base local.
+Cada vez que se sube algo a `main`, GitHub revisa la app, corre las pruebas,
+publica la web y crea el APK. Se ve en la pestaña **Actions**.
 
-## 3. Conectar la app
+**Una sola vez**, para activar la página: **Settings > Pages > Build and
+deployment > Source**, elige **GitHub Actions**. Luego, en **Actions > Publicar**,
+toca **Run workflow**.
 
-Copia `config.example.json` con el nombre `config.json` y pon ahí la URL y la
-clave pública. Ese archivo no se sube a GitHub.
+La web queda en `https://hectorzetino.github.io/app_pedidos_consejera/`.
 
-La `service_role` nunca va aquí. Si la pones por error, la app no arranca y te avisa.
+## Instalar el APK
 
-## 4. Correrla
+1. En **Actions**, abre la última ejecución de **Publicar** que terminó bien.
+2. Abajo, en **Artifacts**, descarga el archivo `.apk`. Hay que haber entrado a GitHub.
+3. Pásalo al teléfono, ábrelo y acepta instalar apps de ese origen.
+
+### La llave para poder actualizar
+
+Android solo instala una versión nueva encima de la anterior si las dos llevan la
+misma firma. Mientras no pongas una llave propia, cada APK sale con una firma
+distinta (su nombre termina en `SIN-LLAVE`). Para actualizar habría que guardar un
+respaldo, quitar la app, instalar la nueva y restaurar.
+
+Para una prueba rápida está bien así. **Antes de que se use con pedidos reales, crea la llave:**
+
+1. En PowerShell, crea la llave fuera del proyecto. Te pide una contraseña:
+
+   ```powershell
+   mkdir "$HOME\llaves"
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -keystore "$HOME\llaves\mis-pedidos.jks" -alias mispedidos -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Mis pedidos"
+   ```
+
+2. Copia la llave como texto al portapapeles:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\llaves\mis-pedidos.jks")) | Set-Clipboard
+   ```
+
+3. En GitHub, **Settings > Secrets and variables > Actions > New repository secret**,
+   crea dos:
+   - `LLAVE_BASE64`: pega lo que copiaste.
+   - `LLAVE_CLAVE`: la contraseña que elegiste.
+
+Guarda una copia del archivo `.jks` y de la contraseña en un lugar seguro. Si se
+pierden, ya no se puede actualizar la app instalada. Nunca los subas al repositorio.
+
+## Trabajar en tu computadora
+
+Hace falta Flutter **3.47 o más nuevo** (`flutter --version`).
 
 ```bash
 flutter pub get
-flutter run -d chrome --dart-define-from-file=config.json
-```
-
-En el teléfono, conectado por USB con la depuración activada:
-
-```bash
-flutter devices
-flutter run -d ID_DEL_TELEFONO --dart-define-from-file=config.json
-```
-
-## 5. Crear el APK
-
-```bash
-flutter build apk --release --dart-define-from-file=config.json
-```
-
-Queda en `build/app/outputs/flutter-apk/app-release.apk`.
-
-Por ahora sale firmado con la llave de pruebas de tu computadora: sirve para
-probar, no para entregárselo a ella. En la etapa 6 se firma con una llave propia.
-Android no deja actualizar una app firmada con otra llave: habría que
-desinstalarla y volverla a instalar. Los datos no se pierden, porque están en Supabase.
-
-## 6. Pruebas
-
-```bash
+flutter run -d chrome
 flutter analyze
 flutter test
 ```
 
-Los seis casos de saldos del plano están en `supabase/pruebas/casos_saldos.sql`.
-Para correrlos hace falta un Postgres local **vacío**:
+`flutter run -d chrome` abre un navegador temporal: los datos se borran al cerrarlo.
 
-```bash
-createdb prueba_pedidos
-psql -d prueba_pedidos -f supabase/pruebas/00_supabase_simulado.sql
-psql -d prueba_pedidos -f supabase/migrations/0001_inicial.sql
-psql -d prueba_pedidos -f supabase/migrations/0002_permisos_y_ajustes.sql
-psql -d prueba_pedidos -f supabase/pruebas/casos_saldos.sql
-```
-
-## Qué cambió respecto al plano
-
-La migración 0001 es la del plano, sin tocar. Lo demás va en la 0002:
-
-- **Permisos.** Desde 2026 Supabase ya no abre a la app las tablas nuevas. Sin
-  estos permisos, la app no podría leer ni guardar nada. No se da permiso de
-  borrar, porque pedidos y abonos se anulan.
-- **Reintentos.** `crear_pedido` recibe el id del pedido. Si la señal se corta
-  justo después de guardar y ella toca Guardar otra vez, no se duplica.
-- **`v_resumen` y `v_productos_usados`.** Los números de Inicio y las sugerencias
-  con el último precio.
-- **`orden`** en `pedido_detalle`, para que los productos salgan como los escribió.
-
-Lo que interpreté donde el plano no decía:
+## Detalles que el plano no decía
 
 - **"Te deben"** suma solo a quienes deben; un saldo a favor de otra clienta no lo rebaja.
 - **"Entregué todo"** marca lo que ya llegó, no lo que sigue por llegar.
 - **"Entregado sin pagar"** son los pedidos entregados completos que aún tienen algo pendiente.
-- **"Debe de lo entregado"** es lo entregado menos todos sus abonos, como en el
-  caso 6. Por eso puede salir Q0 aunque un pedido entregado aparezca pendiente:
-  sus abonos cubrieron antes otro pedido más viejo que no ha recibido.
+- **"De lo ya entregado"** es lo entregado menos todos los abonos, como en el caso 6
+  del plano. Puede salir Q0 aunque un pedido entregado aparezca pendiente: los
+  abonos cubrieron antes otro pedido más viejo que no se ha recibido.
 - Una clienta desactivada que todavía debe sigue saliendo en "Me deben".
 
 ## Dónde está cada cosa
@@ -107,7 +93,9 @@ Lo que interpreté donde el plano no decía:
 | Carpeta | Qué tiene |
 |---|---|
 | `lib/pantallas` | Las pantallas y los formularios |
-| `lib/datos` | Lectura y guardado en Supabase, CSV y WhatsApp |
+| `lib/datos/local` | Guardado en el equipo, cuentas de saldos y respaldo |
+| `lib/datos/supabase` | La misma app contra Supabase, apagada (ver [docs/SUPABASE.md](docs/SUPABASE.md)) |
 | `lib/nucleo` | Montos, fechas, errores, colores y configuración |
-| `supabase/migrations` | Lo que se ejecuta en Supabase |
-| `test` | Pruebas de la app |
+| `test` | Pruebas |
+
+Las reglas del negocio están en [PLANO.md](PLANO.md).

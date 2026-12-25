@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:uuid/uuid.dart';
 
 import '../datos/modelos.dart';
@@ -39,14 +38,6 @@ class _HojaMarcaState extends ConsumerState<HojaMarca> {
       if (mounted) {
         Navigator.pop(context, Marca(id: _id, nombre: _nombre.text.trim()));
       }
-    } on PostgrestException catch (e) {
-      if (!mounted) return;
-      setState(
-        () => _error = e.code == '23505'
-            ? 'Ya tienes una marca con ese nombre. Si no la ves, está desactivada: '
-                  'actívala en Ajustes > Marcas.'
-            : errorAlGuardar(e),
-      );
     } catch (e) {
       if (mounted) setState(() => _error = errorAlGuardar(e));
     }

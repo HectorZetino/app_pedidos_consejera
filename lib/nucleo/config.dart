@@ -1,10 +1,13 @@
 import 'dart:convert';
 
-/// Datos de conexión. Se pasan al compilar con
-/// `--dart-define-from-file=config.json` (ver README.md).
+/// Dónde se guardan los datos. Sin configurar nada, en el propio equipo.
+/// Para usar Supabase se compila con `--dart-define-from-file=config.json`
+/// (ver docs/SUPABASE.md).
 abstract final class Config {
   static const url = String.fromEnvironment('SUPABASE_URL');
   static const clavePublica = String.fromEnvironment('SUPABASE_CLAVE_PUBLICA');
+
+  static const usaSupabase = url != '' || clavePublica != '';
 }
 
 /// Devuelve qué está mal en la configuración, o `null` si está bien.

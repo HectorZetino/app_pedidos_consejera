@@ -3,14 +3,9 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Un error que ya trae escrito qué pasó y qué hacer.
-class ErrorParaMostrar implements Exception {
-  const ErrorParaMostrar(this.mensaje);
-  final String mensaje;
+import 'error_para_mostrar.dart';
 
-  @override
-  String toString() => mensaje;
-}
+export 'error_para_mostrar.dart';
 
 const mensajeSinConexion =
     'No hay conexión con internet. Revisa tu señal e inténtalo de nuevo.';
