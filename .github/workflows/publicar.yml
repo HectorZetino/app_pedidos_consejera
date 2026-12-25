@@ -89,9 +89,9 @@ jobs:
               printf 'keyPassword=%s\n' "$LLAVE_CLAVE"
               printf 'keyAlias=mispedidos\n'
             } > android/key.properties
-            echo "nombre=mis-pedidos-${{ github.run_number }}.apk" >> "$GITHUB_OUTPUT"
+            echo "nombre=pedidelita-${{ github.run_number }}.apk" >> "$GITHUB_OUTPUT"
           else
-            echo "nombre=mis-pedidos-${{ github.run_number }}-SIN-LLAVE.apk" >> "$GITHUB_OUTPUT"
+            echo "nombre=pedidelita-${{ github.run_number }}-SIN-LLAVE.apk" >> "$GITHUB_OUTPUT"
             {
               echo "### APK sin llave propia"
               echo "Sirve para probar, pero el próximo APK no se podrá instalar encima:"

@@ -2,26 +2,29 @@ import 'package:material_ui/material_ui.dart';
 
 /// Colores de la app. Los de estado significan siempre lo mismo.
 abstract final class Colores {
-  static const tinta = Color(0xFF1E1E1B);
-  static const marca = Color(0xFF47502A);
-  static const acento = Color(0xFFFFE74A);
+  // Los del logo de PediDelita
+  static const marca = Color(0xFFC2185B);
+  static const tinta = Color(0xFF3B0D2E);
+  static const acento = Color(0xFFFFB31A);
+  static const rosa = Color(0xFFFFD9E6);
 
-  /// Tarjetas
-  static const arena = Color(0xFFE0DFD3);
+  /// Entre el rosa del logo y el blanco, para que se lea mejor
+  static const tarjeta = Color(0xFFFFE0EA);
 
   /// Recuadros que se tocan
-  static const salvia = Color(0xFFE4E8D9);
+  static const recuadro = Color(0xFFFFF0CC);
 
   /// Campos, hojas y ventanas
-  static const claro = Color(0xFFF7F7F3);
-  static const linea = Color(0xFFC3C4B2);
-  static const aviso = Color(0xFFEBDA9C);
+  static const claro = Color(0xFFFFFAFB);
+  static const linea = Color(0xFFE9B9CA);
+  static const aviso = Color(0xFFFFE2A3);
+  static const error = Color(0xFFFFE1DB);
 
-  static const debe = Color(0xFF8F2D1C);
-  static const aFavor = Color(0xFF2A6239);
-  static const porLlegar = Color(0xFF34516A);
-  static const porEntregar = Color(0xFF734C08);
-  static const apagado = Color(0xFF55584A);
+  static const debe = Color(0xFFA01414);
+  static const aFavor = Color(0xFF1C6040);
+  static const porLlegar = Color(0xFF2B4C86);
+  static const porEntregar = Color(0xFF7A4800);
+  static const apagado = Color(0xFF6B4459);
 }
 
 /// El fondo degradado que llevan todas las pantallas.
@@ -36,10 +39,10 @@ class Fondo extends StatelessWidget {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFFF6F6F4),
-          Color(0xFFECEEEA),
-          Color(0xFFF1F0E9),
-          Color(0xFFE8EDDD),
+          Color(0xFFFFFCFD),
+          Color(0xFFFFF4F8),
+          Color(0xFFFFF8F2),
+          Color(0xFFFFEAF1),
         ],
         stops: [0, 0.35, 0.65, 1],
       ),
@@ -56,7 +59,7 @@ ThemeData temaDeLaApp() {
     surface: Colores.claro,
     onSurface: Colores.tinta,
     onSurfaceVariant: Colores.apagado,
-    outline: const Color(0xFF7D8070),
+    outline: const Color(0xFFA2758C),
     outlineVariant: Colores.linea,
     error: Colores.debe,
   );
@@ -114,7 +117,7 @@ ThemeData temaDeLaApp() {
       titleTextStyle: titulo(letra.headlineMedium, 28),
     ),
     cardTheme: const CardThemeData(
-      color: Colores.arena,
+      color: Colores.tarjeta,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
@@ -153,7 +156,7 @@ ThemeData temaDeLaApp() {
       extendedTextStyle: letraBoton,
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: Colores.salvia,
+      backgroundColor: Colores.rosa,
       selectedColor: Colores.marca,
       side: BorderSide.none,
       shape: const StadiumBorder(),
@@ -169,7 +172,7 @@ ThemeData temaDeLaApp() {
       filled: true,
       fillColor: Colores.claro,
       border: borde(Colores.linea),
-      enabledBorder: borde(const Color(0xFF8B8E7C)),
+      enabledBorder: borde(const Color(0xFFA2758C)),
       focusedBorder: borde(Colores.marca, 2),
       errorBorder: borde(Colores.debe),
       focusedErrorBorder: borde(Colores.debe, 2),
@@ -207,7 +210,7 @@ ThemeData temaDeLaApp() {
       ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Color(0xFFF1F2EB),
+      backgroundColor: Color(0xFFFFF4F7),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),

@@ -2,7 +2,7 @@
     <!-- Solo la usa la versión con Supabase -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Mis pedidos"
+        android:label="PediDelita"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

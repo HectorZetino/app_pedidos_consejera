@@ -291,7 +291,7 @@ class ErrorDeFormulario extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF6E3DD),
+          color: Colores.error,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -470,6 +470,20 @@ class Etiqueta extends StatelessWidget {
   );
 }
 
+/// El logo con el nombre de la app.
+class Logo extends StatelessWidget {
+  const Logo({super.key, required this.alto});
+  final double alto;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/marca/logo.png',
+    height: alto,
+    filterQuality: FilterQuality.medium,
+    semanticLabel: 'PediDelita',
+  );
+}
+
 /// Ícono de línea con un toque amarillo detrás.
 class IconoAcento extends StatelessWidget {
   const IconoAcento(this.icono, {super.key, this.tamano = 28});
@@ -536,7 +550,7 @@ class BarraPagado extends StatelessWidget {
       borderRadius: BorderRadius.circular(4),
       child: Container(
         height: 7,
-        color: const Color(0xFFC9C9BA),
+        color: Colores.linea,
         alignment: AlignmentDirectional.centerStart,
         child: FractionallySizedBox(
           widthFactor: total == 0 ? 0 : (pagado / total).clamp(0, 1),

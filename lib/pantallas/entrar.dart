@@ -61,15 +61,7 @@ class _PantallaEntrarState extends ConsumerState<PantallaEntrar> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Center(
-                      child: IconoAcento(Icons.menu_book_outlined, tamano: 60),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Mis pedidos',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displaySmall,
-                    ),
+                    const Center(child: Logo(alto: 70)),
                     const SizedBox(height: 28),
                     TextFormField(
                       controller: _correo,

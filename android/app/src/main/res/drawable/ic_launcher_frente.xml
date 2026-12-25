@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El dibujo de docs/marca/PediDelita-icono.svg, dentro de la zona segura -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.771"
+        android:scaleY="0.771">
+        <path
+            android:pathData="M249 226C214 199 158 192 104 201Q90 203 90 217V377Q90 392 105 390C160 383 214 392 249 420Z"
+            android:fillColor="#FFFFFF" />
+        <path
+            android:pathData="M263 226C298 199 354 192 408 201Q422 203 422 217V377Q422 392 407 390C352 383 298 392 263 420Z"
+            android:fillColor="#FFD9E6" />
+        <path
+            android:pathData="M180 246V170A76 76 0 0 1 332 170V246"
+            android:strokeColor="#FFB31A"
+            android:strokeWidth="26"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M130 295C158 293 184 297 209 307M130 341C150 339 168 341 186 346"
+            android:strokeColor="#C2185B"
+            android:strokeWidth="20"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M304 322L332 347L382 291"
+            android:strokeColor="#C2185B"
+            android:strokeWidth="26"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

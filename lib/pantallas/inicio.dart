@@ -22,7 +22,7 @@ class PantallaInicio extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inicio'),
+        title: const Logo(alto: 38),
         actions: [
           const BotonActualizar(),
           IconButton(
@@ -166,7 +166,7 @@ class _Numero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    color: Colores.salvia,
+    color: Colores.recuadro,
     child: InkWell(
       onTap: alTocar,
       child: Padding(

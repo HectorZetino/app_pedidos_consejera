@@ -562,7 +562,7 @@ class _CuadroFecha extends StatelessWidget {
     final atrasada =
         real == null && prevista != null && prevista.isBefore(hoy());
     return Material(
-      color: Colores.salvia,
+      color: Colores.recuadro,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

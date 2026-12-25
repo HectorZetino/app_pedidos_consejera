@@ -5,7 +5,7 @@ import 'archivo.dart';
 Future<bool> entregar(List<Archivo> archivos) async {
   final resultado = await SharePlus.instance.share(
     ShareParams(
-      subject: 'Mis pedidos',
+      subject: 'PediDelita',
       files: [
         for (final a in archivos) XFile.fromData(a.bytes, mimeType: a.tipo),
       ],

@@ -1,4 +1,4 @@
-# Mis pedidos
+# PediDelita
 
 - Lee `PLANO.md` (reglas) y `README.md` (estado y decisiones) antes de cambiar algo.
 - Los datos viven en el equipo (`lib/datos/local`). La versión con Supabase está

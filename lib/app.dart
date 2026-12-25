@@ -187,7 +187,7 @@ class _AppPedidosState extends ConsumerState<AppPedidos> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Mis pedidos',
+    title: 'PediDelita',
     debugShowCheckedModeBanner: false,
     theme: temaDeLaApp(),
     locale: const Locale('es', 'GT'),

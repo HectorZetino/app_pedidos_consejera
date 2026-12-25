@@ -1,6 +1,6 @@
 # app_pedidos_consejera
 
-**Mis pedidos**: app para llevar pedidos por catálogo. Quién pidió qué, qué falta
+**PediDelita**: app para llevar pedidos por catálogo. Quién pidió qué, qué falta
 entregar y quién debe. Hecha en Flutter para Android y web.
 
 ![Pantallas de la app con datos inventados](docs/pantallas.png)
@@ -103,6 +103,7 @@ flutter test
 | `lib/datos/local` | Guardado en el equipo, cuentas de saldos y respaldo |
 | `lib/datos/supabase` | La misma app contra Supabase, apagada (ver [docs/SUPABASE.md](docs/SUPABASE.md)) |
 | `lib/nucleo` | Montos, fechas, errores, diseño y configuración |
+| `assets/marca`, `docs/marca` | El logo; de ahí salen los íconos de Android y de la web |
 | `assets/letra` | La letra Figtree, de licencia libre (OFL) |
 | `test` | Pruebas |
 
