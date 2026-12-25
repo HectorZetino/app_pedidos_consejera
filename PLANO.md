@@ -23,7 +23,7 @@ La usa una sola persona, desde su teléfono Android y desde el navegador. Debe s
 
 1. Un pedido pertenece a una clienta y tiene uno o más productos.
 2. Cada producto lleva marca, descripción, cantidad y precio unitario.
-3. **La llegada y la entrega se marcan por producto**, no por pedido, porque un pedido puede traer marcas que llegan en días distintos. Un botón "Marcar todo" evita hacerlo uno por uno.
+3. **La llegada y la entrega se marcan por producto**, no por pedido, porque un pedido puede traer marcas que llegan en días distintos. Un botón "Marcar todo" evita hacerlo uno por uno. Cada fecha se elige en un calendario y se puede cambiar o quitar. Si es futura, es solo prevista: no cuenta como llegado ni entregado hasta marcarlo.
 4. Un producto puede cancelarse (agotado o la clienta se arrepintió). Queda en el historial, pero no suma a la deuda.
 5. Los pagos se registran como **abonos de la clienta**, con monto y fecha. Pueden ser antes o después de la entrega, completos o parciales.
 6. Los abonos cubren primero el pedido más antiguo. Este reparto se calcula; no se guarda.

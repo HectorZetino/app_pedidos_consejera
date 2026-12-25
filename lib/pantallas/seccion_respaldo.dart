@@ -125,10 +125,10 @@ class _AvisoSafari extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(top: 12),
-    padding: const EdgeInsets.all(12),
+    padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF1DC),
-      borderRadius: BorderRadius.circular(12),
+      color: Colores.aviso,
+      borderRadius: BorderRadius.circular(18),
     ),
     child: const Text(
       'En iPhone, Safari puede borrar los datos si pasas una semana sin abrir '

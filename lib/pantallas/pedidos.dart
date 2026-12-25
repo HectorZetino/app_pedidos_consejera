@@ -52,15 +52,9 @@ class _PantallaPedidosState extends ConsumerState<PantallaPedidos> {
                       ChoiceChip(
                         label: Text(f.titulo),
                         selected: f == filtro,
-                        showCheckmark: false,
-                        selectedColor: Colores.marca,
-                        labelStyle: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: f == filtro
-                              ? Colors.white
-                              : const Color(0xFF3A2F34),
-                        ),
+                        labelStyle: f == filtro
+                            ? const TextStyle(color: Colors.white)
+                            : null,
                         onSelected: (_) =>
                             ref.read(filtroPedidosProvider.notifier).elegir(f),
                       ),

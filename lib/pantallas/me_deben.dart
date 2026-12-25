@@ -94,13 +94,14 @@ class _Deudora extends StatelessWidget {
         child: InkWell(
           onTap: () => context.push('/clientas/${c.id}'),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Inicial(c.nombre),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         c.nombre,
@@ -115,7 +116,7 @@ class _Deudora extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 10),
                 Text(
                   'De lo ya entregado: ${formatoQ(s.debeEntregado)}',
                   style: const TextStyle(fontSize: 16),
@@ -132,10 +133,12 @@ class _Deudora extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => _whatsapp(context),
-                        child: Text(
-                          sinTelefono ? 'Agregar teléfono' : 'WhatsApp',
-                          textAlign: TextAlign.center,
-                        ),
+                        child: sinTelefono
+                            ? const Text(
+                                'Agregar teléfono',
+                                textAlign: TextAlign.center,
+                              )
+                            : const FittedBox(child: Text('WhatsApp')),
                       ),
                     ),
                     const SizedBox(width: 10),

@@ -84,6 +84,9 @@ flutter test
 
 ## Detalles que el plano no decía
 
+- **Llegada y entrega** se tocan en cada producto para elegir el día. Hoy o antes
+  cuenta como llegado o entregado; un día futuro es solo una fecha prevista, sale en
+  Inicio como "Próximas fechas" y no cambia nada hasta tocar "Ya llegó" o "Ya lo entregué".
 - **"Te deben"** suma solo a quienes deben; un saldo a favor de otra clienta no lo rebaja.
 - **"Entregué todo"** marca lo que ya llegó, no lo que sigue por llegar.
 - **"Entregado sin pagar"** son los pedidos entregados completos que aún tienen algo pendiente.
@@ -99,7 +102,8 @@ flutter test
 | `lib/pantallas` | Las pantallas y los formularios |
 | `lib/datos/local` | Guardado en el equipo, cuentas de saldos y respaldo |
 | `lib/datos/supabase` | La misma app contra Supabase, apagada (ver [docs/SUPABASE.md](docs/SUPABASE.md)) |
-| `lib/nucleo` | Montos, fechas, errores, colores y configuración |
+| `lib/nucleo` | Montos, fechas, errores, diseño y configuración |
+| `assets/letra` | La letra Figtree, de licencia libre (OFL) |
 | `test` | Pruebas |
 
 Las reglas del negocio están en [PLANO.md](PLANO.md).

@@ -6,6 +6,7 @@ import 'package:pedidos_catalogo/datos/local/abrir_movil.dart';
 import 'package:pedidos_catalogo/datos/local/repositorio_local.dart';
 import 'package:pedidos_catalogo/datos/local/respaldo.dart';
 import 'package:pedidos_catalogo/datos/modelos.dart';
+import 'package:pedidos_catalogo/nucleo/formatos.dart';
 import 'package:pedidos_catalogo/nucleo/errores.dart';
 
 /// Lo mismo que usa el teléfono: un archivo de verdad que se cierra y se abre.
@@ -176,6 +177,66 @@ void main() {
     await pedir('viejo', 2, [crema(4000)]);
     final usados = await repo().productosUsados('azul');
     expect(usados.map((u) => (u.producto, u.precio)), [('Crema', 4500)]);
+  });
+
+  group('Fechas de llegada y entrega', () {
+    final manana = hoy().add(const Duration(hours: 30));
+    final futuro = DateTime(manana.year, manana.month, manana.day);
+
+    test('una fecha futura es prevista y no cuenta como llegada', () async {
+      await pedir('a', 1, [
+        producto(200).conFechas(llegada: futuro, entrega: futuro),
+        producto(75),
+      ]);
+      var p = await pedido('a');
+      expect((p.porLlegar, p.porEntregar), (2, 0));
+      expect((p.llegadaPrevista, p.entregaPrevista), (futuro, futuro));
+      expect((await saldo()).debeEntregado, 0);
+
+      final id = (await repo().pedido('a')).productos.first.id;
+      await repo().marcarLlegada([id], hoy());
+      p = await pedido('a');
+      expect((p.porLlegar, p.porEntregar), (1, 1));
+      expect((p.llegadaPrevista, p.entregaPrevista), (null, futuro));
+
+      await repo().marcarEntrega([id], hoy());
+      expect((await pedido('a')).entregaPrevista, isNull);
+      expect((await saldo()).debeEntregado, 20000);
+    });
+
+    test('se cambia, se quita y no se pierde al editar el producto', () async {
+      await pedir('a', 1, [producto(200)]);
+      Future<ProductoPedido> leer() async =>
+          (await repo().pedido('a')).productos.single;
+      final id = (await leer()).id;
+      await repo().marcarLlegada([id], DateTime(2026, 1, 5));
+      await repo().marcarLlegada([id], DateTime(2026, 1, 7));
+      await repo().marcarEntrega([id], futuro);
+      await repo().editarProducto(id, producto(210));
+      var x = await leer();
+      expect((x.precio, x.fechaLlegada), (21000, DateTime(2026, 1, 7)));
+      expect((x.fechaEntrega, x.entregaPrevista), (null, futuro));
+
+      await repo().marcarLlegada([id], null);
+      x = await leer();
+      expect((x.fechaLlegada, x.llegadaPrevista), (null, null));
+      expect(x.estado, EstadoProducto.porLlegar);
+    });
+
+    test('un respaldo de la versión anterior se puede restaurar', () async {
+      await pedir('a', 1, [producto(200, entregado: true)]);
+      final datos =
+          jsonDecode(utf8.decode((await repo().crearRespaldo()).bytes)) as Map;
+      for (final f in (datos['tablas'] as Map)['pedido_detalle'] as List) {
+        (f as Map)
+          ..remove('llegada_prevista')
+          ..remove('entrega_prevista');
+      }
+      await repo().restaurar(leerRespaldo(jsonEncode(datos)));
+      final x = (await repo().pedido('a')).productos.single;
+      expect(x.estado, EstadoProducto.entregado);
+      expect(x.llegadaPrevista, isNull);
+    });
   });
 
   group('Respaldo', () {

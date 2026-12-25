@@ -33,18 +33,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!dentro) return entrando ? null : '/entrar';
       return entrando || estado.matchedLocation == '/' ? '/inicio' : null;
     },
-    errorBuilder: (context, _) => Scaffold(
-      body: Center(
-        child: FilledButton(
-          onPressed: () => context.go('/inicio'),
-          child: const Text('Ir a Inicio'),
+    errorBuilder: (context, _) => Fondo(
+      child: Scaffold(
+        body: Center(
+          child: FilledButton(
+            onPressed: () => context.go('/inicio'),
+            child: const Text('Ir a Inicio'),
+          ),
         ),
       ),
     ),
     routes: [
-      GoRoute(path: '/entrar', builder: (_, _) => const PantallaEntrar()),
+      GoRoute(
+        path: '/entrar',
+        builder: (_, _) => const Fondo(child: PantallaEntrar()),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, contenido) => Menu(contenido: contenido),
+        builder: (_, _, contenido) => Fondo(child: Menu(contenido: contenido)),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -63,15 +68,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'nuevo',
                     parentNavigatorKey: raiz,
-                    builder: (_, e) => PantallaNuevoPedido(
-                      clienteId: e.uri.queryParameters['clienta'],
+                    builder: (_, e) => Fondo(
+                      child: PantallaNuevoPedido(
+                        clienteId: e.uri.queryParameters['clienta'],
+                      ),
                     ),
                   ),
                   GoRoute(
                     path: ':id',
                     parentNavigatorKey: raiz,
-                    builder: (_, e) =>
-                        PantallaDetallePedido(id: e.pathParameters['id']!),
+                    builder: (_, e) => Fondo(
+                      child: PantallaDetallePedido(id: e.pathParameters['id']!),
+                    ),
                   ),
                 ],
               ),
@@ -86,8 +94,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: ':id',
                     parentNavigatorKey: raiz,
-                    builder: (_, e) =>
-                        PantallaFichaClienta(id: e.pathParameters['id']!),
+                    builder: (_, e) => Fondo(
+                      child: PantallaFichaClienta(id: e.pathParameters['id']!),
+                    ),
                   ),
                 ],
               ),
@@ -105,9 +114,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/ajustes',
-        builder: (_, _) => const PantallaAjustes(),
+        builder: (_, _) => const Fondo(child: PantallaAjustes()),
         routes: [
-          GoRoute(path: 'marcas', builder: (_, _) => const PantallaMarcas()),
+          GoRoute(
+            path: 'marcas',
+            builder: (_, _) => const Fondo(child: PantallaMarcas()),
+          ),
         ],
       ),
     ],
@@ -194,19 +206,25 @@ class AppConProblema extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: temaDeLaApp(),
-    home: Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, size: 48, color: Colores.marca),
-                const SizedBox(height: 16),
-                Text(problema, style: const TextStyle(fontSize: 18)),
-              ],
+    home: Fondo(
+      child: Scaffold(
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: Colores.marca,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(problema, style: const TextStyle(fontSize: 18)),
+                ],
+              ),
             ),
           ),
         ),

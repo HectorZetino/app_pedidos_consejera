@@ -21,17 +21,41 @@ class TarjetaPedido extends StatelessWidget {
         child: InkWell(
           onTap: () => context.push('/pedidos/${p.id}'),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Con letra muy grande, ese espacio lo necesita el texto
+                    if (conNombre &&
+                        MediaQuery.textScalerOf(context).scale(1) < 1.25) ...[
+                      Inicial(p.clienta),
+                      const SizedBox(width: 12),
+                    ],
                     Expanded(
-                      child: Text(
-                        conNombre ? p.clienta : 'Pedido del $fecha',
-                        style: Theme.of(context).textTheme.titleMedium,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            conNombre ? p.clienta : 'Pedido del $fecha',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            [
+                              if (conNombre) fecha,
+                              cuenta(
+                                p.productos,
+                                'producto',
+                                'productos',
+                              ).replaceAll(' ', '\u00A0'),
+                            ].join('  ·  '),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: Colores.apagado,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -41,22 +65,18 @@ class TarjetaPedido extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  [
-                    if (conNombre) fecha,
-                    cuenta(p.productos, 'producto', 'productos'),
-                  ].join('  ·  '),
-                  style: const TextStyle(fontSize: 16, color: Colores.apagado),
-                ),
-                const SizedBox(height: 10),
+                if (p.total > 0) ...[
+                  const SizedBox(height: 12),
+                  BarraPagado(pagado: p.pagado, total: p.total),
+                ],
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
                     if (p.porLlegar > 0)
                       Etiqueta(
-                        'Por llegar ${p.porLlegar}',
+                        'Por llegar ${p.porLlegar}${_para(p.llegadaPrevista)}',
                         color: Colores.porLlegar,
                         icono: Icons.local_shipping_outlined,
                       ),
@@ -65,6 +85,12 @@ class TarjetaPedido extends StatelessWidget {
                         'Por entregar ${p.porEntregar}',
                         color: Colores.porEntregar,
                         icono: Icons.inventory_2_outlined,
+                      ),
+                    if (p.entregaPrevista != null)
+                      Etiqueta(
+                        'Entrega ${formatoFecha(p.entregaPrevista!)}',
+                        color: Colores.tinta,
+                        icono: Icons.event_outlined,
                       ),
                     if (p.entregadoCompleto)
                       const Etiqueta(
@@ -92,4 +118,7 @@ class TarjetaPedido extends StatelessWidget {
       ),
     );
   }
+
+  static String _para(DateTime? fecha) =>
+      fecha == null ? '' : '  ·  ${formatoFecha(fecha)}';
 }

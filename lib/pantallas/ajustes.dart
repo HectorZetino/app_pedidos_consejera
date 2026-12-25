@@ -53,7 +53,7 @@ class PantallaAjustes extends ConsumerWidget {
             Card(
               child: ListTile(
                 minTileHeight: 68,
-                leading: const Icon(Icons.sell_outlined),
+                leading: const IconoAcento(Icons.sell_outlined),
                 title: Text(
                   'Marcas',
                   style: Theme.of(context).textTheme.titleMedium,

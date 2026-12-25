@@ -88,6 +88,8 @@ class Pedido {
     required this.pagado,
     required this.pendiente,
     this.fechaPagado,
+    this.llegadaPrevista,
+    this.entregaPrevista,
     this.notas,
   });
 
@@ -104,6 +106,8 @@ class Pedido {
     pagado: centavosDesdeBase(f['pagado']),
     pendiente: centavosDesdeBase(f['pendiente']),
     fechaPagado: fechaDesdeBase(f['fecha_pagado']),
+    llegadaPrevista: fechaDesdeBase(f['llegada_prevista']),
+    entregaPrevista: fechaDesdeBase(f['entrega_prevista']),
   );
 
   final String id;
@@ -120,6 +124,12 @@ class Pedido {
   final int pagado;
   final int pendiente;
   final DateTime? fechaPagado;
+
+  /// La fecha prevista más cercana entre lo que falta que llegue
+  final DateTime? llegadaPrevista;
+
+  /// La fecha prevista más cercana entre lo que falta entregar
+  final DateTime? entregaPrevista;
 
   bool get entregadoCompleto =>
       productos > 0 && porLlegar == 0 && porEntregar == 0;
@@ -157,6 +167,8 @@ class ProductoPedido {
     required this.precio,
     this.fechaLlegada,
     this.fechaEntrega,
+    this.llegadaPrevista,
+    this.entregaPrevista,
     this.cancelado = false,
   });
 
@@ -169,6 +181,8 @@ class ProductoPedido {
     precio: centavosDesdeBase(f['precio']),
     fechaLlegada: fechaDesdeBase(f['fecha_llegada']),
     fechaEntrega: fechaDesdeBase(f['fecha_entrega']),
+    llegadaPrevista: fechaDesdeBase(f['llegada_prevista']),
+    entregaPrevista: fechaDesdeBase(f['entrega_prevista']),
     cancelado: f['cancelado'] as bool,
   );
 
@@ -180,6 +194,10 @@ class ProductoPedido {
   final int precio;
   final DateTime? fechaLlegada;
   final DateTime? fechaEntrega;
+
+  /// Cuándo se espera; no cuenta como llegado ni entregado hasta marcarlo.
+  final DateTime? llegadaPrevista;
+  final DateTime? entregaPrevista;
   final bool cancelado;
 
   int get subtotal => cantidad * precio;
@@ -191,6 +209,13 @@ class ProductoPedido {
     return EstadoProducto.porLlegar;
   }
 }
+
+/// Reparte la fecha elegida: hoy o antes es algo que ya pasó; después de hoy es
+/// solo una fecha prevista.
+({DateTime? real, DateTime? prevista}) pasoConFecha(DateTime? fecha) =>
+    fecha != null && fecha.isAfter(hoy())
+    ? (real: null, prevista: fecha)
+    : (real: fecha, prevista: null);
 
 /// Lo que ella llena al agregar o corregir un producto.
 class DatosProducto {
@@ -209,10 +234,23 @@ class DatosProducto {
   final String producto;
   final int cantidad;
   final int precio;
+
+  /// Un día futuro se guarda como fecha prevista: ver [pasoConFecha].
   final DateTime? fechaLlegada;
   final DateTime? fechaEntrega;
 
   int get subtotal => cantidad * precio;
+
+  DatosProducto conFechas({DateTime? llegada, DateTime? entrega}) =>
+      DatosProducto(
+        marcaId: marcaId,
+        marca: marca,
+        producto: producto,
+        cantidad: cantidad,
+        precio: precio,
+        fechaLlegada: llegada,
+        fechaEntrega: entrega,
+      );
 }
 
 class DetallePedido {

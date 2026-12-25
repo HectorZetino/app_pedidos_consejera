@@ -120,6 +120,16 @@ begin
   select count(*) into n from pedidos where id = x;
   perform pg_temp.igual('Error: no queda pedido a medias', n, 0::bigint);
 
+  -- Fechas previstas (0003): se guardan sin contar como llegado ni entregado
+  x := crear_pedido(gen_random_uuid(), c4, '2026-03-01', null, jsonb_build_array(
+    jsonb_build_object('marca_id', (select id from marcas limit 1), 'producto', 'Tarde',
+      'cantidad', 1, 'precio', 10, 'llegada_prevista', '2026-03-20', 'entrega_prevista', '2026-03-22'),
+    jsonb_build_object('marca_id', (select id from marcas limit 1), 'producto', 'Pronto',
+      'cantidad', 1, 'precio', 10, 'llegada_prevista', '2026-03-10')));
+  select por_llegar, llegada_prevista into n, f from v_pedidos where id = x;
+  perform pg_temp.igual('Previstas: siguen por llegar', n, 2::bigint);
+  perform pg_temp.igual('Previstas: sale la más cercana', f, '2026-03-10'::date);
+
   -- Borrar no está permitido
   begin
     delete from abonos;

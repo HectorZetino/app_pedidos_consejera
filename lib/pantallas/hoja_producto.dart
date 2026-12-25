@@ -19,7 +19,6 @@ class HojaProducto extends ConsumerStatefulWidget {
     required this.alGuardar,
     this.inicial,
     this.marcaInicial,
-    this.conFechas = false,
     this.boton = 'Guardar',
   });
   final String titulo;
@@ -28,7 +27,6 @@ class HojaProducto extends ConsumerStatefulWidget {
 
   /// La última marca usada, para no elegirla otra vez.
   final String? marcaInicial;
-  final bool conFechas;
   final Future<void> Function(DatosProducto datos) alGuardar;
 
   @override
@@ -45,11 +43,8 @@ class _HojaProductoState extends ConsumerState<HojaProducto> {
   late final _precio = TextEditingController(
     text: widget.inicial == null ? '' : montoEditable(widget.inicial!.precio),
   );
-  late DateTime? _llegada = widget.inicial?.fechaLlegada;
-  late DateTime? _entrega = widget.inicial?.fechaEntrega;
   final _enfoqueProducto = FocusNode();
   String? _error;
-  String? _errorEntrega;
 
   @override
   void dispose() {
@@ -76,13 +71,8 @@ class _HojaProductoState extends ConsumerState<HojaProducto> {
   }
 
   Future<void> _guardar(List<Marca> marcas) async {
-    final entregaMal =
-        _llegada != null && _entrega != null && _entrega!.isBefore(_llegada!);
-    setState(() {
-      _error = null;
-      _errorEntrega = entregaMal ? 'No puede ser antes de que llegó' : null;
-    });
-    if (!_formulario.currentState!.validate() || entregaMal) return;
+    setState(() => _error = null);
+    if (!_formulario.currentState!.validate()) return;
     try {
       await widget.alGuardar(
         DatosProducto(
@@ -91,8 +81,6 @@ class _HojaProductoState extends ConsumerState<HojaProducto> {
           producto: _producto.text.trim(),
           cantidad: _numeroCantidad!,
           precio: leerMonto(_precio.text)!,
-          fechaLlegada: _llegada,
-          fechaEntrega: _entrega,
         ),
       );
       if (mounted) Navigator.pop(context);
@@ -227,23 +215,6 @@ class _HojaProductoState extends ConsumerState<HojaProducto> {
               ),
             ],
           ),
-          if (widget.conFechas) ...[
-            const SizedBox(height: 14),
-            CampoFecha(
-              etiqueta: 'Llegó el',
-              fecha: _llegada,
-              sePuedeQuitar: true,
-              alCambiar: (f) => setState(() => _llegada = f),
-            ),
-            const SizedBox(height: 14),
-            CampoFecha(
-              etiqueta: 'Se entregó el',
-              fecha: _entrega,
-              sePuedeQuitar: true,
-              error: _errorEntrega,
-              alCambiar: (f) => setState(() => _entrega = f),
-            ),
-          ],
           const SizedBox(height: 18),
           ErrorDeFormulario(_error),
           BotonAccion(
@@ -296,10 +267,6 @@ class _Sugerencias extends ConsumerWidget {
                 color: Colores.apagado,
               ),
               label: Text('${u.producto} · ${formatoQ(u.precio)}'),
-              labelStyle: const TextStyle(
-                fontSize: 15,
-                color: Color(0xFF3A2F34),
-              ),
               onPressed: () => alElegir(u),
             ),
         ],

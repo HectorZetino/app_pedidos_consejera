@@ -72,6 +72,7 @@ class _ElegirClientaState extends ConsumerState<_ElegirClienta> {
                   itemCount: lista.length,
                   itemBuilder: (context, i) => ListTile(
                     minTileHeight: 64,
+                    leading: Inicial(lista[i].nombre),
                     title: Text(
                       lista[i].nombre,
                       style: Theme.of(context).textTheme.bodyLarge,
@@ -103,7 +104,7 @@ class CampoClienta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(16),
     onTap: () async {
       final c = await elegirClienta(context);
       if (c != null) alElegir(c);

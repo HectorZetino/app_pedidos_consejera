@@ -51,7 +51,11 @@ abstract interface class Repositorio {
   );
   Future<void> anularPedido(String id);
   Future<bool> agregarProducto(String id, String pedidoId, DatosProducto datos);
+
+  /// No toca las fechas: esas se cambian con [marcarLlegada] y [marcarEntrega].
   Future<void> editarProducto(String id, DatosProducto datos);
+
+  /// Una fecha futura queda como prevista; `null` quita la fecha.
   Future<void> marcarLlegada(List<String> ids, DateTime? fecha);
   Future<void> marcarEntrega(List<String> ids, DateTime? fecha);
   Future<void> cancelarProducto(String id, bool cancelado);

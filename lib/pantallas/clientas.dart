@@ -71,7 +71,8 @@ class _PantallaClientasState extends ConsumerState<PantallaClientas> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Card(
                         child: ListTile(
-                          minTileHeight: 68,
+                          minTileHeight: 76,
+                          leading: Inicial(c.nombre),
                           title: Text(
                             c.nombre,
                             style: Theme.of(context).textTheme.titleMedium,

@@ -32,6 +32,11 @@ class _PantallaNuevoPedidoState extends ConsumerState<PantallaNuevoPedido> {
   late String? _clienteId = widget.clienteId;
   String? _nombre;
   DateTime _fecha = hoy();
+
+  /// Para todos los productos; en cada uno se pueden cambiar después.
+  DateTime? _llegada;
+  DateTime? _entrega;
+  String? _errorEntrega;
   bool _reintento = false;
   bool _guardado = false;
   String? _error;
@@ -39,7 +44,11 @@ class _PantallaNuevoPedidoState extends ConsumerState<PantallaNuevoPedido> {
 
   int get _total => _productos.fold(0, (s, p) => s + p.subtotal);
   bool get _hayAlgo =>
-      !_guardado && (_productos.isNotEmpty || _notas.text.isNotEmpty);
+      !_guardado &&
+      (_productos.isNotEmpty ||
+          _notas.text.isNotEmpty ||
+          _llegada != null ||
+          _entrega != null);
 
   @override
   void dispose() {
@@ -70,11 +79,18 @@ class _PantallaNuevoPedidoState extends ConsumerState<PantallaNuevoPedido> {
   );
 
   Future<void> _guardar() async {
+    final entregaMal =
+        _llegada != null && _entrega != null && _entrega!.isBefore(_llegada!);
     setState(() {
+      _errorEntrega = entregaMal ? 'No puede ser antes de la llegada' : null;
       _errorClienta = _clienteId == null ? 'Elige la clienta' : null;
-      _error = _productos.isEmpty ? 'Agrega al menos un producto.' : null;
+      _error = _productos.isEmpty
+          ? 'Agrega al menos un producto.'
+          : entregaMal
+          ? 'Revisa la fecha de entrega.'
+          : null;
     });
-    if (_clienteId == null || _productos.isEmpty) return;
+    if (_clienteId == null || _productos.isEmpty || entregaMal) return;
     try {
       final yaEstaba = await ref
           .read(repositorioProvider)
@@ -82,7 +98,10 @@ class _PantallaNuevoPedidoState extends ConsumerState<PantallaNuevoPedido> {
             id: _id,
             clienteId: _clienteId!,
             fecha: _fecha,
-            productos: _productos,
+            productos: [
+              for (final p in _productos)
+                p.conFechas(llegada: _llegada, entrega: _entrega),
+            ],
             notas: _notas.text,
             reintento: _reintento,
           );
@@ -184,6 +203,32 @@ class _PantallaNuevoPedidoState extends ConsumerState<PantallaNuevoPedido> {
                 fecha: _fecha,
                 alCambiar: (f) => setState(() => _fecha = f ?? _fecha),
               ),
+              const SizedBox(height: 14),
+              CampoFecha(
+                etiqueta: 'Llegada (opcional)',
+                fecha: _llegada,
+                sePuedeQuitar: true,
+                conFuturo: true,
+                alCambiar: (f) => setState(() => _llegada = f),
+              ),
+              const SizedBox(height: 14),
+              CampoFecha(
+                etiqueta: 'Entrega (opcional)',
+                fecha: _entrega,
+                sePuedeQuitar: true,
+                conFuturo: true,
+                error: _errorEntrega,
+                alCambiar: (f) => setState(() {
+                  _entrega = f;
+                  _errorEntrega = null;
+                }),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Valen para todos los productos. Después puedes cambiarlas en '
+                'cada uno.',
+                style: TextStyle(fontSize: 15, color: Colores.apagado),
+              ),
               const TituloSeccion('Productos'),
               for (final (i, p) in _productos.indexed)
                 Padding(
@@ -238,8 +283,8 @@ class _PantallaNuevoPedidoState extends ConsumerState<PantallaNuevoPedido> {
           ),
         ),
         bottomNavigationBar: Material(
-          color: Colors.white,
-          elevation: 8,
+          color: Colores.claro,
+          elevation: 4,
           child: SafeArea(
             child: FijoArriba(
               child: Column(

@@ -100,7 +100,7 @@ class VerDatos<T> extends ConsumerWidget {
       return Column(
         children: [
           MaterialBanner(
-            backgroundColor: const Color(0xFFFFF1DC),
+            backgroundColor: Colores.aviso,
             leading: const Icon(Icons.cloud_off, color: Colores.porEntregar),
             content: Text(
               'No se pudo actualizar; esto es lo último que se cargó. '
@@ -155,7 +155,7 @@ class ListaVacia extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
     child: Column(
       children: [
-        Icon(icono, size: 48, color: Colores.apagado),
+        IconoAcento(icono, tamano: 44),
         const SizedBox(height: 12),
         Text(
           texto,
@@ -291,8 +291,8 @@ class ErrorDeFormulario extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFFBE9E7),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFFF6E3DD),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,6 +315,14 @@ class ErrorDeFormulario extends StatelessWidget {
 String errorAlGuardar(Object e) =>
     'No se guardó. ${mensajeDeError(e)} Lo que escribiste sigue aquí.';
 
+final primeraFecha = DateTime(2020);
+
+/// Hasta un año adelante alcanza para una llegada o una entrega.
+DateTime ultimaFecha() {
+  final h = hoy();
+  return DateTime(h.year + 1, h.month, h.day);
+}
+
 class CampoFecha extends StatelessWidget {
   const CampoFecha({
     super.key,
@@ -322,24 +330,29 @@ class CampoFecha extends StatelessWidget {
     required this.fecha,
     required this.alCambiar,
     this.sePuedeQuitar = false,
+    this.conFuturo = false,
     this.error,
   });
   final String etiqueta;
   final DateTime? fecha;
   final ValueChanged<DateTime?> alCambiar;
   final bool sePuedeQuitar;
+
+  /// Para fechas que todavía no pasan, como la de entrega.
+  final bool conFuturo;
   final String? error;
 
   @override
   Widget build(BuildContext context) => InkWell(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(16),
     onTap: () async {
       final elegida = await showDatePicker(
         context: context,
         initialDate: fecha ?? hoy(),
-        firstDate: DateTime(2020),
-        lastDate: hoy(),
+        firstDate: primeraFecha,
+        lastDate: conFuturo ? ultimaFecha() : hoy(),
         helpText: etiqueta,
+        confirmText: 'Aceptar',
       );
       if (elegida != null) alCambiar(elegida);
     },
@@ -430,10 +443,10 @@ class Etiqueta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(8),
+      color: Colores.claro,
+      borderRadius: BorderRadius.circular(20),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -453,6 +466,89 @@ class Etiqueta extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+/// Ícono de línea con un toque amarillo detrás.
+class IconoAcento extends StatelessWidget {
+  const IconoAcento(this.icono, {super.key, this.tamano = 28});
+  final IconData icono;
+  final double tamano;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: tamano * 1.15,
+    child: Stack(
+      children: [
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            width: tamano * 0.62,
+            height: tamano * 0.62,
+            decoration: const BoxDecoration(
+              color: Colores.acento,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        Icon(icono, size: tamano, color: Colores.tinta),
+      ],
+    ),
+  );
+}
+
+/// Círculo con la inicial de la clienta.
+class Inicial extends StatelessWidget {
+  const Inicial(this.nombre, {super.key});
+  final String nombre;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CircleAvatar(
+      radius: 21,
+      backgroundColor: Colores.tinta,
+      child: Text(
+        nombre.trim().isEmpty
+            ? '?'
+            : nombre.trim().characters.first.toUpperCase(),
+        textScaler: TextScaler.noScaling,
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Cuánto se ha pagado del total. El monto siempre va escrito al lado.
+class BarraPagado extends StatelessWidget {
+  const BarraPagado({super.key, required this.pagado, required this.total});
+  final int pagado;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: Container(
+        height: 7,
+        color: const Color(0xFFC9C9BA),
+        alignment: AlignmentDirectional.centerStart,
+        child: FractionallySizedBox(
+          widthFactor: total == 0 ? 0 : (pagado / total).clamp(0, 1),
+          heightFactor: 1,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colores.acento,
+              borderRadius: BorderRadius.all(Radius.circular(4)),
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

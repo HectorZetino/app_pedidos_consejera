@@ -91,6 +91,13 @@ List<Fila> vistaPedidos({
         'por_entregar': sinEntregar
             .where((d) => d['fecha_llegada'] != null)
             .length,
+        'llegada_prevista': _masCercana([
+          for (final d in sinEntregar)
+            if (d['fecha_llegada'] == null) d['llegada_prevista'],
+        ]),
+        'entrega_prevista': _masCercana([
+          for (final d in sinEntregar) d['entrega_prevista'],
+        ]),
         'total': montoEditable(total),
         'pagado': montoEditable(pagado),
         'pendiente': montoEditable(total - pagado),
@@ -100,6 +107,10 @@ List<Fila> vistaPedidos({
   }
   return salida;
 }
+
+/// Las fechas van como aaaa-mm-dd, así que el orden del texto es el del tiempo.
+Object? _masCercana(List<Object?> fechas) =>
+    (fechas.nonNulls.cast<String>().toList()..sort()).firstOrNull;
 
 /// `v_saldos`: positivo = debe, negativo = saldo a favor.
 List<Fila> vistaSaldos({

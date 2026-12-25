@@ -23,7 +23,6 @@ class Menu extends StatelessWidget {
         body: Row(
           children: [
             NavigationRail(
-              backgroundColor: Colors.white,
               selectedIndex: contenido.currentIndex,
               onDestinationSelected: _ir,
               labelType: NavigationRailLabelType.all,

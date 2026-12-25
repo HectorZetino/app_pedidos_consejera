@@ -161,6 +161,9 @@ void _revisar(Map<String, List<Fila>> tablas) {
     );
     exigir(d['fecha_llegada'] == null || dia(d['fecha_llegada']));
     exigir(d['fecha_entrega'] == null || dia(d['fecha_entrega']));
+    // Los respaldos de antes no traen estas dos
+    exigir(d['llegada_prevista'] == null || dia(d['llegada_prevista']));
+    exigir(d['entrega_prevista'] == null || dia(d['entrega_prevista']));
   }
   for (final a in tablas['abonos']!) {
     exigir(a['cliente_id'] is String && dia(a['fecha']));

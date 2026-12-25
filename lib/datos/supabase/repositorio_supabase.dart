@@ -292,6 +292,8 @@ class RepositorioSupabase implements Repositorio {
               'producto': p.producto,
               'cantidad': p.cantidad,
               'precio': montoEditable(p.precio),
+              ..._llegada(p.fechaLlegada),
+              ..._entrega(p.fechaEntrega),
             },
         ],
       },
@@ -326,9 +328,23 @@ class RepositorioSupabase implements Repositorio {
     'producto': d.producto.trim(),
     'cantidad': d.cantidad,
     'precio': montoEditable(d.precio),
-    'fecha_llegada': _fecha(d.fechaLlegada),
-    'fecha_entrega': _fecha(d.fechaEntrega),
   };
+
+  static Fila _llegada(DateTime? fecha) {
+    final paso = pasoConFecha(fecha);
+    return {
+      'fecha_llegada': _fecha(paso.real),
+      'llegada_prevista': _fecha(paso.prevista),
+    };
+  }
+
+  static Fila _entrega(DateTime? fecha) {
+    final paso = pasoConFecha(fecha);
+    return {
+      'fecha_entrega': _fecha(paso.real),
+      'entrega_prevista': _fecha(paso.prevista),
+    };
+  }
 
   @override
   Future<bool> agregarProducto(
@@ -339,6 +355,8 @@ class RepositorioSupabase implements Repositorio {
     'id': id,
     'pedido_id': pedidoId,
     ..._filaProducto(datos),
+    ..._llegada(datos.fechaLlegada),
+    ..._entrega(datos.fechaEntrega),
   });
 
   @override
@@ -347,11 +365,11 @@ class RepositorioSupabase implements Repositorio {
 
   @override
   Future<void> marcarLlegada(List<String> ids, DateTime? fecha) =>
-      _cambiar('pedido_detalle', ids, {'fecha_llegada': _fecha(fecha)});
+      _cambiar('pedido_detalle', ids, _llegada(fecha));
 
   @override
   Future<void> marcarEntrega(List<String> ids, DateTime? fecha) =>
-      _cambiar('pedido_detalle', ids, {'fecha_entrega': _fecha(fecha)});
+      _cambiar('pedido_detalle', ids, _entrega(fecha));
 
   @override
   Future<void> cancelarProducto(String id, bool cancelado) =>
