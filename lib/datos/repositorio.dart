@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import 'archivo.dart';
+import 'calendario.dart';
 import 'modelos.dart';
 
 String nuevoId() => const Uuid().v4();
@@ -70,6 +71,7 @@ abstract interface class Repositorio {
   });
   Future<void> anularAbono(String id);
 
+  Future<List<Movimiento>> movimientos();
   Future<Resumen> resumen();
   Future<List<Archivo>> exportar();
 }

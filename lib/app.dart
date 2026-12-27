@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'datos/proveedores.dart';
 import 'nucleo/tema.dart';
 import 'pantallas/ajustes.dart';
+import 'pantallas/calendario.dart';
 import 'pantallas/clientas.dart';
 import 'pantallas/detalle_pedido.dart';
 import 'pantallas/entrar.dart';
@@ -82,6 +83,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/calendario',
+                builder: (_, _) => const PantallaCalendario(),
               ),
             ],
           ),

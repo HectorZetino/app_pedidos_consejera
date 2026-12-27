@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pedidos_catalogo/datos/local/abrir_movil.dart';
 import 'package:pedidos_catalogo/datos/local/repositorio_local.dart';
 import 'package:pedidos_catalogo/datos/local/respaldo.dart';
+import 'package:pedidos_catalogo/datos/calendario.dart';
 import 'package:pedidos_catalogo/datos/modelos.dart';
 import 'package:pedidos_catalogo/nucleo/formatos.dart';
 import 'package:pedidos_catalogo/nucleo/errores.dart';
@@ -237,6 +238,48 @@ void main() {
       expect(x.estado, EstadoProducto.entregado);
       expect(x.llegadaPrevista, isNull);
     });
+  });
+
+  test('el calendario junta lo de cada día y omite lo anulado', () async {
+    final futuro = DateTime(hoy().year + 1, 1, 15);
+    await pedir('a', 5, [
+      producto(200).conFechas(llegada: DateTime(2026, 1, 8), entrega: futuro),
+      producto(75).conFechas(llegada: DateTime(2026, 1, 8)),
+      producto(40).conFechas(llegada: futuro),
+    ]);
+    await pedir('b', 6, [producto(10)]);
+    await repo().anularPedido('b');
+    await abonar('x', 8, 60);
+    await abonar('y', 9, 5);
+    await repo().anularAbono('y');
+
+    String linea(Movimiento m) => [
+      fechaParaBase(m.fecha),
+      m.tipo.name,
+      if (m.previsto) 'previsto',
+      m.clienta,
+      m.productos.length,
+      m.monto,
+    ].join(' ');
+    final f = fechaParaBase(futuro);
+    expect((await repo().movimientos()).map(linea), [
+      '2026-01-05 pedido Ana 3 31500',
+      '2026-01-08 llegada Ana 2 null',
+      '2026-01-08 abono Ana 0 6000',
+      '$f llegada previsto Ana 1 null',
+      '$f entrega previsto Ana 1 null',
+    ]);
+
+    // Lo cancelado se quita; lo entregado deja de estar previsto
+    final productos = (await repo().pedido('a')).productos;
+    await repo().cancelarProducto(productos.last.id, true);
+    await repo().marcarEntrega([productos.first.id], DateTime(2026, 1, 9));
+    expect((await repo().movimientos()).map(linea), [
+      '2026-01-05 pedido Ana 2 27500',
+      '2026-01-08 llegada Ana 2 null',
+      '2026-01-08 abono Ana 0 6000',
+      '2026-01-09 entrega Ana 1 null',
+    ]);
   });
 
   group('Respaldo', () {

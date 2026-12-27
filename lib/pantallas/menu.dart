@@ -9,9 +9,16 @@ class Menu extends StatelessWidget {
   static const _opciones = [
     (Icons.home_outlined, Icons.home, 'Inicio'),
     (Icons.shopping_bag_outlined, Icons.shopping_bag, 'Pedidos'),
+    (Icons.calendar_month_outlined, Icons.calendar_month, 'Calendario'),
     (Icons.people_outline, Icons.people, 'Clientas'),
     (Icons.payments_outlined, Icons.payments, 'Me deben'),
   ];
+
+  /// Hasta dónde puede crecer la letra sin que "Calendario" se parta en dos.
+  static double _letraMaxima(BuildContext context) {
+    final cabe = MediaQuery.sizeOf(context).width / _opciones.length - 4;
+    return (cabe / 74).clamp(0.8, 1.3);
+  }
 
   void _ir(int i) =>
       contenido.goBranch(i, initialLocation: i == contenido.currentIndex);
@@ -45,17 +52,20 @@ class Menu extends StatelessWidget {
     }
     return Scaffold(
       body: contenido,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: contenido.currentIndex,
-        onDestinationSelected: _ir,
-        destinations: [
-          for (final (icono, elegido, texto) in _opciones)
-            NavigationDestination(
-              icon: Icon(icono),
-              selectedIcon: Icon(elegido),
-              label: texto,
-            ),
-        ],
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: _letraMaxima(context),
+        child: NavigationBar(
+          selectedIndex: contenido.currentIndex,
+          onDestinationSelected: _ir,
+          destinations: [
+            for (final (icono, elegido, texto) in _opciones)
+              NavigationDestination(
+                icon: Icon(icono),
+                selectedIcon: Icon(elegido),
+                label: texto,
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../../nucleo/errores.dart';
 import '../../nucleo/formatos.dart';
 import '../archivo.dart';
 import '../csv.dart';
+import '../calendario.dart';
 import '../modelos.dart';
 import '../repositorio.dart';
 
@@ -415,6 +416,24 @@ class RepositorioSupabase implements Repositorio {
   @override
   Future<Resumen> resumen() async =>
       Resumen.deFila(await _db.from('v_resumen').select().single());
+
+  @override
+  Future<List<Movimiento>> movimientos() async {
+    Future<List<Fila>> tabla(String nombre, [String orden = 'id']) =>
+        _todo(() => _db.from(nombre).select().order(orden, ascending: true));
+    final (clientas, pedidos, detalle, abonos) = await (
+      _nombres('clientes'),
+      tabla('pedidos'),
+      tabla('pedido_detalle', 'orden'),
+      tabla('abonos'),
+    ).wait.sinEnvolver;
+    return movimientosDelCalendario(
+      clientas: clientas,
+      pedidos: pedidos,
+      detalle: detalle,
+      abonos: abonos,
+    );
+  }
 
   @override
   Future<List<Archivo>> exportar() async {

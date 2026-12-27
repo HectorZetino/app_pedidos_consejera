@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'calendario.dart';
 import 'local/respaldo.dart';
 import 'modelos.dart';
 import 'repositorio.dart';
@@ -76,6 +77,10 @@ final productosUsadosProvider = FutureProvider.autoDispose
 
 final abonosProvider = FutureProvider.autoDispose.family<List<Abono>, String>(
   (ref, clienteId) => _repo(ref).abonos(clienteId),
+);
+
+final movimientosProvider = FutureProvider.autoDispose<List<Movimiento>>(
+  (ref) => _repo(ref).movimientos(),
 );
 
 final resumenProvider = FutureProvider.autoDispose<Resumen>(

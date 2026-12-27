@@ -6,6 +6,7 @@ import '../../nucleo/error_para_mostrar.dart';
 import '../../nucleo/formatos.dart';
 import '../archivo.dart';
 import '../csv.dart';
+import '../calendario.dart';
 import '../modelos.dart';
 import '../repositorio.dart';
 import 'calculos.dart';
@@ -414,6 +415,17 @@ class RepositorioLocal implements Repositorio, Respaldo {
       saldos: await _saldos(await _leer('clientes')),
       pedidos: await _vistaPedidos(),
     ),
+  );
+
+  @override
+  Future<List<Movimiento>> movimientos() async => movimientosDelCalendario(
+    clientas: {
+      for (final c in await _leer('clientes')) c['id']: c['nombre'] as String,
+    },
+    pedidos: await _leer('pedidos'),
+    detalle: (await _leer('pedido_detalle'))
+      ..sort((a, b) => (a['orden'] as int).compareTo(b['orden'] as int)),
+    abonos: await _leer('abonos'),
   );
 
   @override

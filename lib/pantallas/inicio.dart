@@ -208,7 +208,13 @@ class _ProximasFechas extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const TituloSeccion('Próximas fechas'),
+        TituloSeccion(
+          'Próximas fechas',
+          accion: TextButton(
+            onPressed: () => context.go('/calendario'),
+            child: const Text('Ver calendario'),
+          ),
+        ),
         Card(
           child: Column(
             children: [
